@@ -27,7 +27,7 @@ test keeps the ranking floor at or above the contract's threshold. What the exit
 ## Product cards for the barcode lookup (`card_shards` in `export_spec.yml`; roadmap Phase B item 12, 2026-10-23)
 
 The same publish job also writes one small file per barcode prefix from the gold table `mart_product_card` (derived facts only: no product text, no image, no contributor data; every value is an
-enumerated code, a small count or a time). The first 3 digits of a barcode name the file (`cards/406.csv`); any file larger than 150 KB is split by one more digit, repeatedly (up to 6 digits), and
+enumerated code, a small count or a time). The first 3 digits of a barcode name the file (`cards/406.csv`); any file larger than 150 KB is split by one more digit, repeatedly (up to 8 digits), and
 `cards/splits.json` lists the prefixes that were split. **The lookup rule** (`licence_gate.shard_for`, written out in the app): take the first 3 digits; while that prefix is in the split list, take one more
 digit; fetch `cards/<prefix>.csv`; a missing file means "not in our copy". Sizes measured on production on 2026-10-23: 155,134 cards are 14.2 MB as text (about 91 bytes each); the `890` (India) prefix alone
 holds 20,062 cards. A year of growth is estimated at 0.8 to 2.0 million cards (inferred from three weeks), which is why the shards are adaptive: no file ever exceeds the cap, however many cards there are.

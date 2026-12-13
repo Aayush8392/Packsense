@@ -55,10 +55,10 @@ CARD_INT_RANGES = {"things_flagged": (0, 10000), "off_error": (0, 10000), "off_b
                    "rules_checkable": (0, 11), "rules_failed": (0, 11), "fields_filled": (0, 7), "versions_kept": (1, 1000000),
                    "last_edit_t": (946684800, 4102444800), "first_version_edited_t": (946684800, 4102444800), "first_period_from_seed": (0, 1), "in_india": (0, 1)}
 CARD_CODE = re.compile(r"^\d{8,14}$")
-CARD_PATH = re.compile(r"^cards/(\d{3,6})\.csv$")
+CARD_PATH = re.compile(r"^cards/(\d{3,8})\.csv$")
 CARD_INDEX_PATH = "cards/splits.json"
 CARD_MAX_BYTES = 400_000          # a shard above this is refused; the builder splits a shard at about 150 KB, so this is a safety net, not the rule
-CARD_BASE_DEPTH, CARD_MAX_DEPTH = 3, 6
+CARD_BASE_DEPTH, CARD_MAX_DEPTH = 3, 8
 
 
 # --- the showcase (roadmap Phase B item 12; context amendment A88) ----------------------------------------------------------------------------------------
@@ -356,17 +356,17 @@ def check_cards(folder: Path, m: dict) -> list[str]:
         listed = obj["splits"]
         if set(obj) != {"version", "splits"} or obj["version"] != 1 or not isinstance(listed, list):
             raise ValueError("shape")
-        if any((not isinstance(s, str)) or not re.fullmatch(r"\d{3,5}", s) for s in listed) or listed != sorted(set(listed)):
+        if any((not isinstance(s, str)) or not re.fullmatch(r"\d{3,7}", s) for s in listed) or listed != sorted(set(listed)):
             raise ValueError("values")
         splits = set(listed)
     except (OSError, ValueError, KeyError, TypeError):
-        return [f"{CARD_INDEX_PATH}: must be JSON with version 1 and a sorted list of unique digit prefixes of 3 to 5 digits under the key splits"]
+        return [f"{CARD_INDEX_PATH}: must be JSON with version 1 and a sorted list of unique digit prefixes of 3 to 7 digits under the key splits"]
     prefixes = set()
     for f in cards:
         name = f["path"]
         mt = CARD_PATH.match(name)
         if not mt:
-            out.append(f"{name}: a card file must be named cards/<3 to 6 digits>.csv")
+            out.append(f"{name}: a card file must be named cards/<3 to 8 digits>.csv")
             continue
         prefix = mt.group(1)
         prefixes.add(prefix)
@@ -435,7 +435,7 @@ def check_cards(folder: Path, m: dict) -> list[str]:
 # Pages workflow. A line is DATA: numbers, a barcode, a date and words from fixed lists; there is no free-text field, so there is no text to carry a name, a link or a photo address.
 # These lists are written out here on purpose (a second, independent check); a test keeps them equal to p8_steward/nightly/line_record.py.
 LINES_DIR = "lines"
-LINE_PATH = re.compile(r"^lines/(\d{3,6})\.json$")
+LINE_PATH = re.compile(r"^lines/(\d{3,8})\.json$")
 LINE_MAX_BYTES = 400_000
 LINE_FIELDS = ("energy_kcal", "energy_kj", "fat", "saturated_fat", "carbohydrates", "sugars", "fiber", "proteins", "salt", "sodium")
 LINE_COLUMNS = ["code", "night", "line_type", "statement", "basis", "values", "derived", "bounds"]
@@ -517,7 +517,7 @@ def check_lines(data_folder: str | Path) -> list[str]:
         name = f"{LINES_DIR}/{p.name}"
         mt = LINE_PATH.match(name)
         if not p.is_file() or not mt:
-            out.append(f"{name}: only files named lines/<3 to 6 digits>.json are allowed")
+            out.append(f"{name}: only files named lines/<3 to 8 digits>.json are allowed")
             continue
         prefix = mt.group(1)
         if prefix in splits:

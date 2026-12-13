@@ -118,6 +118,26 @@ def test_a_shard_that_cannot_be_split_small_enough_is_refused():
         ex.build_card_files(rows, spec)
 
 
+def test_a_crowded_barcode_range_splits_to_eight_digits_and_passes_the_gate(tmp_path):
+    # real case, 12 Dec 2026: 4,464 products began 4056489, too many for one file at 6 digits (seven digits would not separate them)
+    rows = [dict(CARDS[0], code=f"4056489{i * 137 % 1000000:06d}") for i in range(6000)]
+    files, rep = ex.build_card_files(rows, SPEC)
+    assert "4056489" in json.loads(files[gate.CARD_INDEX_PATH])["splits"]
+    assert any(k.startswith("cards/4056489") and len(k) == len("cards/12345678.csv") for k in files)
+    assert rep["largest_shard_bytes"] <= gate.CARD_MAX_BYTES
+    for r in rows[::97]:
+        assert lookup(files, r["code"]) is not None
+    release(tmp_path, spec=SPEC, rows=rows)
+    assert violations(tmp_path) == []
+
+
+def test_card_and_line_file_names_allow_three_to_eight_digits():
+    for n in range(3, 9):
+        assert gate.CARD_PATH.match(f"cards/{'4' * n}.csv") and gate.LINE_PATH.match(f"lines/{'4' * n}.json")
+    for n in (2, 9):
+        assert not gate.CARD_PATH.match(f"cards/{'4' * n}.csv") and not gate.LINE_PATH.match(f"lines/{'4' * n}.json")
+
+
 def test_the_build_is_deterministic_and_independent_of_input_order():
     a, _ = ex.build_card_files(CARDS, SPEC)
     b, _ = ex.build_card_files(list(reversed(CARDS)), SPEC)
@@ -235,7 +255,7 @@ def test_a_misnamed_card_file_is_refused(folder):
     m = json.loads((folder / gate.MANIFEST_NAME).read_text(encoding="utf-8"))
     m["files"].append({"path": "cards/abc.csv", "kind": "card"})
     (folder / gate.MANIFEST_NAME).write_text(json.dumps(m), encoding="utf-8")
-    assert any("must be named cards/<3 to 6 digits>.csv" in v for v in violations(folder))
+    assert any("must be named cards/<3 to 8 digits>.csv" in v for v in violations(folder))
 
 
 def test_the_split_list_must_be_sorted_unique_digits(folder):

@@ -90,7 +90,7 @@ export function parseSplits(text: string): Set<string> {
     throw new DataError('cards/splits.json is not valid');
   }
   const list = (parsed as { splits?: unknown }).splits;
-  if (!Array.isArray(list) || !list.every((p) => typeof p === 'string' && /^\d{3,6}$/.test(p))) throw new DataError('cards/splits.json has no list of prefixes');
+  if (!Array.isArray(list) || !list.every((p) => typeof p === 'string' && /^\d{3,7}$/.test(p))) throw new DataError('cards/splits.json has no list of prefixes');
   return new Set(list as string[]);
 }
 

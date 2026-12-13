@@ -67,6 +67,14 @@ describe('looking a barcode up', () => {
     expect(asked).toEqual(['cards/splits.json', 'cards/8901.csv']);
   });
 
+  it('follows splits down to an eight-digit file, as a crowded barcode range needs', async () => {
+    const deep = '{"version":1,"splits":["890","8901","89010","890103","8901030"]}';
+    const asked = serve({ 'cards/splits.json': deep, 'cards/89010303.csv': SHARD_8901 });
+    const result = await lookupCard('8901030383458');
+    expect(result.found && result.card.fieldsFilled).toBe(6);
+    expect(asked).toEqual(['cards/splits.json', 'cards/89010303.csv']);
+  });
+
   it('finds a code typed without its leading zero by trying the padded forms', async () => {
     serve({ 'cards/splits.json': SPLITS, 'cards/004.csv': fixture('cards_004.fixture.csv') });
     const result = await lookupCard('44000015923');
