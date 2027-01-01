@@ -59,8 +59,11 @@ def cutoff_for(lock: str) -> str:
 
 # Per-lock exceptions (the global NEWER_OK would also move the other locks that contain the package). The nightly job decodes photos uploaded to Open Food Facts by anyone and holds the
 # Gemini key and a write token, and pip-audit found advisories on the versions the frozen cutoff allows (2026-11-13): Pillow 12.3.0 (42 advisories, fixed in 13.0.0, released 2026-10-16)
-# and filelock 4.0.12 (13 advisories, fixed in 4.2.1, released 2026-10-17). Each date is the fix's release day rounded up.
-LOCK_NEWER_OK = {"p8_steward/nightly/requirements.lock": {"pillow": "2026-10-17T00:00:00Z", "filelock": "2026-10-18T00:00:00Z"}}
+# and filelock 4.0.12 (13 advisories, fixed in 4.2.1, released 2026-10-17). On 2027-01-01 pip-audit found more on filelock 4.2.1 (fixed in 4.3.0, released 2026-11-22).
+# Each date is the fix's release day rounded up.
+# Accepted in .github/workflows/security.yml (`--ignore-vuln`, this lock only): CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9), Pillow 13.0.0, no fixed release on 2027-01-01. It crashes
+# ImageMath's divide and modulo on one overflowing value; nothing here calls ImageMath. Revisit when Pillow releases after 13.0.0.
+LOCK_NEWER_OK = {"p8_steward/nightly/requirements.lock": {"pillow": "2026-10-17T00:00:00Z", "filelock": "2026-11-23T00:00:00Z"}}
 
 
 def compile_one(inputs: list[str], out: Path, cutoff: str = CUTOFF, newer_ok: dict | None = None) -> None:

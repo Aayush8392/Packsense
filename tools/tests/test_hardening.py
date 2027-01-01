@@ -119,14 +119,15 @@ def test_the_ruleset_requires_tests_lint_and_engines_and_ci_has_those_jobs():
         assert re.search(rf"^  {job}:", ci, re.M), job
 
 
-def test_the_only_accepted_advisories_are_the_documented_oauthlib_ones_and_only_on_the_gold_lock():
+def test_the_only_accepted_advisories_are_the_documented_ones_each_on_its_own_lock():
     sec = (WORKFLOWS / "security.yml").read_text(encoding="utf-8")
-    ignored = re.findall(r"--ignore-vuln (\S+)", sec)
-    assert ignored == ["PYSEC-2026-4114", "CVE-2026-49272"]
-    line = next(x for x in sec.splitlines() if "--ignore-vuln" in x)
-    assert "p4_modelling/requirements.lock" in line
+    accepted = {m.group(1): re.findall(r"--ignore-vuln (\S+)", line) for line in sec.splitlines()
+                if "--ignore-vuln" in line and (m := re.search(r"pip-audit -r (\S+)", line))}
+    assert accepted == {"p4_modelling/requirements.lock": ["PYSEC-2026-4114", "CVE-2026-49272"],         # oauthlib
+                        "p8_steward/nightly/requirements.lock": ["CVE-2026-137940"]}                     # Pillow, no fixed release yet
+    assert len(re.findall(r"--ignore-vuln \S+", sec)) == 3
     locks = (ROOT / "tools" / "locks.py").read_text(encoding="utf-8")
-    assert "PYSEC-2026-4114" in locks and "CVE-2026-49272" in locks
+    assert all(i in locks for ids in accepted.values() for i in ids)
 
 
 # --- the weekly cutoff bump (lock-refresh workflow) -----------------------------------------------------------------------------------------------
