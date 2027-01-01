@@ -63,7 +63,8 @@ def cutoff_for(lock: str) -> str:
 # Each date is the fix's release day rounded up.
 # Accepted in .github/workflows/security.yml (`--ignore-vuln`, this lock only): CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9), Pillow 13.0.0, no fixed release on 2027-01-01. It crashes
 # ImageMath's divide and modulo on one overflowing value; nothing here calls ImageMath. Revisit when Pillow releases after 13.0.0.
-LOCK_NEWER_OK = {"p8_steward/nightly/requirements.lock": {"pillow": "2026-10-17T00:00:00Z", "filelock": "2026-11-23T00:00:00Z"}}
+LOCK_NEWER_OK = {"p8_steward/nightly/requirements.lock": {"pillow": "2026-10-17T00:00:00Z", "filelock": "2026-11-23T00:00:00Z"},
+                 "p4_modelling/requirements.lock": {"sqlparse": "2026-11-02T00:00:00Z"}}   # CVE-2026-112307 on sqlparse 0.6.0, fixed in 0.6.1 (released 2026-11-01), found 2027-01-01
 
 
 def compile_one(inputs: list[str], out: Path, cutoff: str = CUTOFF, newer_ok: dict | None = None) -> None:
